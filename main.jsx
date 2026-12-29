@@ -13,13 +13,18 @@ import play from './play.svg'
 import reset from './reset.svg'
 import skip from './skip.svg'
 
-function SleepingCat(){
+function SleepingCat({running}){
  // Each clip isolates one of the original letters above the cat's ears.
  const letters=['29% 46% 66.9% 50%','25.9% 41.2% 69.5% 54.6%','23% 35.6% 72% 60%']
  return <div className="sleeping">
   <img src={resting} alt="Pixel cat sleeping beside a laptop and coffee"/>
   {letters.map((clip,i)=><img key={clip} alt="" src={resting}
-   style={{clipPath:'inset('+clip+')',animationDelay:(i*.48-2.4)+'s'}}/>)}
+   style={{animationPlayState:running?'running':'paused',clipPath:'inset('+clip+')',animationDelay:(i*.48-2.4)+'s'}}/>)}
+  <svg aria-hidden="true" viewBox="0 0 1254 1254" shapeRendering="crispEdges"
+   style={{position:'absolute',inset:0,width:'100%',pointerEvents:'none'}}>
+   <path fill="#100c0c" d="M555 680h31v14h20v26h-72v-26h21z"/>
+   <path fill="#fff" d="M560 686h20v6h-6v11h-8v-11h-6zM538 698h7v9h-7zM545 707h14v7h-14zM559 702h8v6h-8zM573 702h8v6h-8zM581 707h14v7h-14zM595 698h7v9h-7z"/>
+  </svg>
  </div>
 }
 
@@ -27,13 +32,14 @@ function Office({running,mode}){
  const onBreak=mode!==0
  const animate=mode===2?animateGame:running?animateFocus:null
  const room=useRef(),cat=useRef()
- useEffect(()=>drawRoom(room.current,onBreak),[onBreak])
+ const raining=onBreak && running
+ useEffect(()=>drawRoom(room.current,onBreak,raining),[onBreak,raining])
  useEffect(()=>{
-  if(mode!==1)return drawCat(cat.current,mode===2?gaming:working,animate)
- },[mode,animate])
+  if(mode!==1)return drawCat(cat.current,mode===2?gaming:working,animate,running)
+ },[mode,animate,running])
  return <figure>
   <canvas ref={room} width="256" height="232" aria-label={onBreak?"Rain outside the office window":"A warmly lit pixel art office"}/>
-  {mode===1?<SleepingCat/>:<canvas ref={cat} id="cat" width="1254" height="1254" aria-label={mode===2?"Cat playing a game with a controller":"Pixel cat working"}
+  {mode===1?<SleepingCat running={running}/>:<canvas ref={cat} id="cat" width="1254" height="1254" aria-label={mode===2?"Cat playing a game with a controller":"Pixel cat working"}
    />}
  </figure>
 }

@@ -1,5 +1,5 @@
 ﻿// Move only the controller and paws. The seated cat and laptop stay anchored.
-export function animateGame(canvas){
+export function animateGame(canvas,running){
  const ctx=canvas.getContext('2d')
  // Clear the snacks along the stepped laptop edge, and the mug beside the tail.
  ctx.save()
@@ -21,6 +21,7 @@ export function animateGame(canvas){
  emblem.forEach((row,y)=>[...row].forEach((cell,x)=>{
   if(cell==='#')ctx.fillRect(423+x*9,892+y*9,10,10)
  }))
+ if(!running)return
  const original=canvas.cloneNode(false)
  original.getContext('2d').drawImage(canvas,0,0)
  const pad=new Path2D('M520 779 L546 751 L606 745 L607 730 H677 V745 H733 L759 781 V816 L744 835 H680 L674 817 H610 L605 833 H544 L520 808 Z')

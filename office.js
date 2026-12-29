@@ -1,4 +1,4 @@
-﻿export function drawRoom(room,onBreak){
+﻿export function drawRoom(room,onBreak,raining){
 
 const ctx=room.getContext('2d'),ink='#15192a',gold='#ffcf78',light='#fff5bf'
 ctx.clearRect(0,0,room.width,room.height)
@@ -152,10 +152,10 @@ rect(92,89,10,2,'#995036')
 bouquet.forEach((row,y)=>[...row].forEach((pixel,x)=>{
  if(colors[pixel])rect(86+x,64+y,1,1,colors[pixel])
 }))
-if(onBreak)return rain(ctx)
+if(raining)return rain(ctx)
 }
 
-export function drawCat(layer,src,animate){
+export function drawCat(layer,src,animate,running){
  let stop
  const img=new Image()
  img.onload=()=>{
@@ -173,7 +173,7 @@ export function drawCat(layer,src,animate){
    let p=q[k];visit(p-1);visit(p+1);visit(p-w);visit(p+w)
   }
   c.putImageData(pixels,0,0)
-  if(animate)stop=animate(layer)
+  if(animate)stop=animate(layer,running)
 
  }
  img.src=src
