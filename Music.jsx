@@ -1,21 +1,45 @@
 ﻿import React, {useRef, useState} from 'react'
 
+import songs from './playlist.json'
+
+// Play every track once before reshuffling. Avoid repeating across cycles.
+function nextSong(queue,current){
+ if(!queue.length)queue.push(...songs)
+ const choices=queue.filter(song=>song!==current)
+ const song=choices[Math.floor(Math.random()*choices.length)] ?? queue[0]
+ queue.splice(queue.indexOf(song),1)
+ return song
+}
+
 export default function Music(){
  const player=useRef(null)
+ const queue=useRef(songs.slice(1))
+ const current=useRef(songs[0])
  const [playing,setPlaying]=useState(false)
  const [failed,setFailed]=useState(false)
  const label=playing?'Pause lo-fi music':'Play lo-fi music'
- async function toggle(){
+
+ async function play(){
   const track=player.current
-  if(!track.paused){track.pause();return}
   setFailed(false)
   track.volume=0.35
-  try{await track.play()}catch(error){
+  try{
+   await track.play()
+  }catch(error){
    if(error.name!=='AbortError')setFailed(true)
   }
  }
+ function toggle(){
+  if(player.current.paused)play()
+  else player.current.pause()
+ }
+ function advance(){
+  current.current=nextSong(queue.current,current.current)
+  player.current.src=current.current
+  play()
+ }
  return <>
-  <audio ref={player} loop preload="none" src="lofi.mp3"
+  <audio ref={player} preload="none" src={songs[0]} onEnded={advance}
    onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/>
   <button className="music" onClick={toggle} aria-label={label} title={label} data-playing={playing}>
    <svg width="34" height="30" viewBox="0 0 20 18" shapeRendering="crispEdges" aria-hidden="true">

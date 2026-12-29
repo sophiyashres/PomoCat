@@ -8,10 +8,20 @@ if(process.argv.includes('--dev')){
 }else{
  const {outputFiles}=await build({...options,minify:true,write:false})
  const html=await readFile('index.html','utf8')
- const track=await readFile('lofi.mp3','base64')
- const code=outputFiles[0].text.replace('lofi.mp3',()=> 'data:audio/mpeg;base64,'+track).replaceAll(/<\/script/gi,'<\\/script')
+ const songs=JSON.parse(await readFile('playlist.json','utf8'))
+ const code=outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script')
  const css=(await readFile('style.css','utf8')).trim()
- await writeFile('PomoOffice.html',html.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>').replace('<script defer src="app.js"></script>',()=>'<script>'+code+'</script>'))
+ const page=html.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
+  .replace('<script defer src="app.js"></script>',()=>'<script>'+code+'</script>')
+
+ // Stream tracks individually online. Keep the downloadable HTML self-contained.
  await mkdir('dist',{recursive:true})
- await copyFile('PomoOffice.html','dist/index.html')
+ let offline=page
+ for(const song of songs){
+  await copyFile(song,'dist/'+song)
+  const data=await readFile(song,'base64')
+  offline=offline.replaceAll(song,()=> 'data:audio/mpeg;base64,'+data)
+ }
+ await writeFile('dist/index.html',page)
+ await writeFile('PomoOffice.html',offline)
 }

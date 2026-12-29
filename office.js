@@ -91,22 +91,46 @@ for(let i=0;i<5;i++)rect(163+i*10,62+i*5+i%2*11,3,3,['#44bac2','#ed5454'][i%2])
 rect(111,72,11,11,'#bb3540')
 rect(109,70,5,4,'#ff6155');rect(119,70,5,4,'#ff6155')
 rect(112,73,9,9,light);rect(116,74,1,4,ink);line(116,77,119,79,ink)
-// Fit the bouquet to the shelf grid and keep the shadow off the wall.
-const flowers=new Image()
-flowers.onload=()=>{
- ctx.save()
- ctx.translate(81,59)
- ctx.scale(32/1254,32/1254)
- ctx.clip(new Path2D('M110 328 L247 205 L288 250 L361 220 L306 115 L403 111 L501 168 L705 116 L719 186 L893 146 L910 214 L1000 223 L922 473 L1027 410 L1112 553 L1020 628 L1038 690 L764 868 L814 897 L774 997 L728 998 L788 1058 L721 1089 L717 1169 L600 1190 L463 1158 L465 1097 L378 1041 L449 968 L401 941 L405 840 L377 796 L332 852 L304 796 L320 722 L234 733 L241 669 L110 411 L159 392 Z'))
- ctx.imageSmoothingQuality='high'
- ctx.drawImage(flowers,0,0)
- ctx.restore()
+// Shelf bouquet in the same one-pixel grid as the clock and plants.
+const colors={
+ '#':ink,g:'#215847',G:'#89cb72',b:'#436593',B:'#80b9de',W:light,
+ p:'#b57397',P:'#f6c1b4',v:'#753d72',V:'#bc6bb0',
+ t:'#995036',T:'#ed9955',a:'#287775',A:'#56b79d',H:'#b7efcc'
 }
-flowers.src=bouquet
-const stopRain=onBreak?rain(ctx):null
-return ()=>{flowers.onload=null;stopRain?.()}
+const bouquet=[
+ '     ###',
+ '     #Gg#   ###',
+ '  ##  #Gg# #BBW#  ##',
+ ' #WP#  #g##WBBB# #WP#',
+ ' #WPP##BBB#BBBb##WPp#',
+ ' #PPp#BWBB#bbb#t#Ppp#',
+ '  #P#BBbBb####TTT#p#',
+ ' ###bBBbb#g#tT#T#Tt#',
+ ' #WB#bbb#gG#tTWWWt##',
+ ' #BBb###gGg#ttW#Wt#',
+ '  #bb#gGg###g#ttt#P#',
+ '  #gGg##vVVv#g###WP#',
+ '   #gg#VVWVVv#vVWP#',
+ '   #PvVvWVWvVVvWPp#',
+ '    #PvvVVVvv#WPp#',
+ '     #Ggvvv#gGg#',
+ '      ##gGgGg##',
+ '       #######',
+ '       #HHAAa#',
+ '        #AAa#',
+ '       #HAAAa#',
+ '      #HHAAAaa#',
+ '      #HAAAAaa#',
+ '      #AAAAaaa#',
+ '       #aaaaa#',
+ '        #####'
+]
+rect(92,89,10,2,'#995036')
+bouquet.forEach((row,y)=>[...row].forEach((pixel,x)=>{
+ if(colors[pixel])rect(86+x,64+y,1,1,colors[pixel])
+}))
+if(onBreak)return rain(ctx)
 }
-import bouquet from './bouquet.png'
 import {animateFocus} from "./focus.js"
 export function drawCat(layer,src,running){
  let stop
