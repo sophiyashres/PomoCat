@@ -44,7 +44,23 @@ function Clock({seconds,mode}){
 
 function Dialog({kind,s,close,save}){
  const ref=useRef()
- useEffect(()=>{ref.current.showModal()},[])
+ useEffect(()=>{
+  const panel=ref.current
+  const viewport=window.visualViewport
+  function resize(){
+   panel.style.setProperty('--visible-height',(viewport?.height ?? innerHeight)+'px')
+   panel.style.setProperty('--visible-top',(viewport?.offsetTop ?? 0)+'px')
+   if(panel.contains(document.activeElement))document.activeElement.scrollIntoView({block:'nearest'})
+  }
+  panel.showModal()
+  resize()
+  viewport?.addEventListener('resize',resize)
+  viewport?.addEventListener('scroll',resize)
+  return ()=>{
+   viewport?.removeEventListener('resize',resize)
+   viewport?.removeEventListener('scroll',resize)
+  }
+ },[])
  const [title,ok,note]={
   settings:['Timer settings','Save','Changing the current duration resets its timer.'],
   mode:['Choose session','Apply','Switching resets the countdown.'],
@@ -66,10 +82,10 @@ function Dialog({kind,s,close,save}){
   }else save(kind==='skip'?next(s,false):select(s,s.mode))
   close()
  }
- return <dialog ref={ref} onCancel={close}><form onSubmit={submit}>
-  <h2>{title}</h2>
+ return <dialog aria-labelledby="dialog-title" ref={ref} onCancel={close}><form onSubmit={submit}>
+  <h2 id="dialog-title" tabIndex={-1} autoFocus>{title}</h2>
   {kind==='settings'&&names.map((name,i)=><label key={name}>{name} (min)
-   <input name="minutes" type="number" min="1" max="99" required defaultValue={s.minutes[i]}/></label>)}
+   <input name="minutes" inputMode="numeric" type="number" min="1" max="99" required defaultValue={s.minutes[i]}/></label>)}
   {kind==='mode'&&names.map((name,i)=><label key={name}>{name}
    <input name="choice" type="radio" value={i} defaultChecked={i===s.mode}/></label>)}
   <p>{note}</p><aside><button type="button" onClick={close}>Cancel</button><button>{ok}</button></aside>
