@@ -9,3 +9,7 @@ Open PomoOffice.html directly in your browser to use the standalone version offl
 With Node.js and npm installed, run `npm ci` and then `npm run dev`. Open http://127.0.0.1:5173.
 
 Run `npm run build` to regenerate PomoOffice.html with the artwork and music embedded.
+
+## Vercel
+
+The production build generates dist/index.html from the React source. Vercel publishes only dist/. Edit the source files and push to main after connecting the repository in Vercel.
