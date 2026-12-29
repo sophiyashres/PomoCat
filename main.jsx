@@ -4,6 +4,9 @@ import Header from './Header'
 import {drawRoom,drawCat} from './office'
 import {drawClock} from './clock'
 import {names,restore,next,select,ring} from './session'
+import gaming from './gaming.png'
+import {animateGame} from './gaming'
+import {animateFocus} from './focus'
 import working from './catpix1.png'
 import resting from './sleeping.png'
 import play from './play.svg'
@@ -14,20 +17,23 @@ function SleepingCat(){
  // Each clip isolates one of the original letters above the cat's ears.
  const letters=['29% 46% 66.9% 50%','25.9% 41.2% 69.5% 54.6%','23% 35.6% 72% 60%']
  return <div className="sleeping">
-  <img src={resting} alt="Pixel cat asleep by its laptop" />
-  <img className="laptop" src={resting} alt="" />
+  <img src={resting} alt="Pixel cat sleeping beside a laptop and coffee"/>
   {letters.map((clip,i)=><img key={clip} alt="" src={resting}
    style={{clipPath:'inset('+clip+')',animationDelay:(i*.48-2.4)+'s'}}/>)}
  </div>
 }
 
-function Office({running,onBreak}){
+function Office({running,mode}){
+ const onBreak=mode!==0
+ const animate=mode===2?animateGame:running?animateFocus:null
  const room=useRef(),cat=useRef()
  useEffect(()=>drawRoom(room.current,onBreak),[onBreak])
- useEffect(()=>{if(!onBreak)return drawCat(cat.current,working,running)},[onBreak,running])
+ useEffect(()=>{
+  if(mode!==1)return drawCat(cat.current,mode===2?gaming:working,animate)
+ },[mode,animate])
  return <figure>
   <canvas ref={room} width="256" height="232" aria-label={onBreak?"Rain outside the office window":"A warmly lit pixel art office"}/>
-  {onBreak?<SleepingCat/>:<canvas ref={cat} id="cat" width="1254" height="1254" aria-label="Pixel cat"
+  {mode===1?<SleepingCat/>:<canvas ref={cat} id="cat" width="1254" height="1254" aria-label={mode===2?"Cat playing a game with a controller":"Pixel cat working"}
    />}
  </figure>
 }
@@ -128,7 +134,7 @@ function App(){
  return <>
   <Header open={()=>open('settings')}/>
   <main>
-   <Office running={!!s.end} onBreak={!!s.mode}/>
+   <Office running={!!s.end} mode={s.mode}/>
    <section>
     <button id="mode" title="Choose a session" onClick={()=>open('mode')}>{names[s.mode]} ▾</button>
     <Clock seconds={seconds} mode={s.mode}/>
@@ -149,6 +155,3 @@ function App(){
  </>
 }
 createRoot(document.getElementById('root')).render(<App/>)
-
-
-

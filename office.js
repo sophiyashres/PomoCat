@@ -86,6 +86,29 @@ for(let [x,y] of [[57,150],[125,184],[192,150],[125,116]])box(x,y,6,6,22)
 box(54,150,74,74,8,'#e49350','#a95235','#733535')
 box(57,150,71,71,2,'#ffb864')
 for(let i=0;i<10;i++)line(76+i*7,146+i%4,86+i*7,151+i%4,'#e88f4a')
+if(onBreak){
+ // Braided oval rug on the desktop beneath the sleeping pose.
+ function oval(rx,ry,color,offset=0){
+  for(let y=-ry;y<=ry;y++){
+   const half=Math.round(rx*Math.sqrt(1-(y/(ry+.3))**2))
+   rect(128-half,144+y+offset,half*2+1,1,color)
+  }
+ }
+ oval(48,19,'#ad573c',2)
+ oval(48,19,'#643649')
+ oval(47,18,'#d96242')
+ oval(44,16,'#ffda91')
+ oval(41,14,'#ad4141')
+ oval(38,13,'#e47a50')
+ for(let i=0;i<32;i++){
+  const a=i*Math.PI/16
+  rect(127+45*Math.cos(a),144+17*Math.sin(a),2,1,'#ffac66')
+ }
+ for(let x=108;x<=148;x+=10){
+  rect(x-1,154,3,1,light)
+  rect(x,153,1,3,light)
+ }
+}
 plant(36,157)
 for(let i=0;i<5;i++)rect(163+i*10,62+i*5+i%2*11,3,3,['#44bac2','#ed5454'][i%2])
 rect(111,72,11,11,'#bb3540')
@@ -131,8 +154,8 @@ bouquet.forEach((row,y)=>[...row].forEach((pixel,x)=>{
 }))
 if(onBreak)return rain(ctx)
 }
-import {animateFocus} from "./focus.js"
-export function drawCat(layer,src,running){
+
+export function drawCat(layer,src,animate){
  let stop
  const img=new Image()
  img.onload=()=>{
@@ -150,7 +173,7 @@ export function drawCat(layer,src,running){
    let p=q[k];visit(p-1);visit(p+1);visit(p-w);visit(p+w)
   }
   c.putImageData(pixels,0,0)
-  if(running)stop=animateFocus(layer)
+  if(animate)stop=animate(layer)
 
  }
  img.src=src
