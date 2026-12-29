@@ -1,5 +1,7 @@
 # PomoCat
 
+[Open PomoCat](https://pomocat-lac.vercel.app)
+
 A React Pomodoro timer with a pixel-art office, animated cat, and optional lo-fi music.
 
 Open PomoOffice.html directly in your browser to use the standalone version offline.
@@ -12,4 +14,5 @@ Run `npm run build` to regenerate PomoOffice.html with the artwork and music emb
 
 ## Vercel
 
-The production build generates dist/index.html from the React source. Vercel publishes only dist/. Edit the source files and push to main after connecting the repository in Vercel.
+The production build generates dist/index.html from the React source. Vercel publishes only dist/. Edit the source files and push to main to trigger an automatic production deployment.
+
