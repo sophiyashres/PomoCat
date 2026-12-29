@@ -1,0 +1,20 @@
+node_modules/
+edge-check/
+edge-test/
+*.log
+.env*
+*.dat
+music-*.wav
+*preview.png
+office-*,*.png
+/app.js
+# Earlier prototypes and unused source art
+/room.js
+/sprites.js
+/timer.js
+/dots.svg
+/cat.png
+/jump.png
+/pixelbreak.png
+/rest.png
+/work.png

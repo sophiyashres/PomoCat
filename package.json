@@ -1,0 +1,1 @@
+{"name":"pomo-office","private":true,"type":"module","scripts":{"dev":"node build.js --dev","build":"node build.js"},"dependencies":{"esbuild":"^0.27.0","react":"^19.2.7","react-dom":"^19.2.7"}}
