@@ -1,5 +1,7 @@
-﻿export function drawRoom(room){
+﻿export function drawRoom(room,onBreak){
+
 const ctx=room.getContext('2d'),ink='#15192a',gold='#ffcf78',light='#fff5bf'
+ctx.clearRect(0,0,room.width,room.height)
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function line(x,y,X,Y,c,w=1){
  let n=Math.max(Math.abs(X-x),Math.abs(Y-y),1)
@@ -35,18 +37,18 @@ for(let i=0;i<120;i+=10){
  }
 }
 function wall(x,y,w,h,s,c){for(let i=0;i<w;i++)rect(x+i,y+s*i/2,1,h,c)}
-// Sunset window
+// Sunset during focus, rain over the city during breaks.
 wall(26,76,58,54,-1,ink)
 for(let i=0;i<52;i++){
  let x=29+i,y=78-i/2
- rect(x,y,1,48,'#ffb16f')
- rect(x,y,1,16,'#ec8870')
- rect(x,y+29,1,19,gold)
+ rect(x,y,1,48,onBreak?'#668cae':'#ffb16f')
+ rect(x,y,1,16,onBreak?'#47648d':'#ec8870')
+ rect(x,y+29,1,19,onBreak?'#93baca':gold)
  let k=Math.floor(i/7),h=7+k*7%16
- rect(x,y+48-h,1,h,'#875869')
+ rect(x,y+48-h,1,h,onBreak?'#304661':'#875869')
  if(i%3==0)rect(x,y+51-h,1,2,light)
 }
-rect(42,85,12,10,light);rect(44,83,8,14,light)
+if(!onBreak){rect(42,85,12,10,light);rect(44,83,8,14,light)}
 wall(28,101,54,2,-1,ink);rect(54,64,3,50,ink)
 box(23,131,62,9,5)
 function plant(x,y){
@@ -56,7 +58,6 @@ function plant(x,y){
  line(x,y,a,b,'#215847',2);rect(a-2,b-3,5,8,'#239166');rect(a-1,b-4,3,6,'#89cb72')
  }
 }
-plant(99,87)
 box(85,91,32,8,4)
 wall(153,52,65,38,1,'#54313a')
 wall(156,56,59,32,1,'#be7545')
@@ -90,7 +91,22 @@ for(let i=0;i<5;i++)rect(163+i*10,62+i*5+i%2*11,3,3,['#44bac2','#ed5454'][i%2])
 rect(111,72,11,11,'#bb3540')
 rect(109,70,5,4,'#ff6155');rect(119,70,5,4,'#ff6155')
 rect(112,73,9,9,light);rect(116,74,1,4,ink);line(116,77,119,79,ink)
+// Fit the bouquet to the shelf grid and keep the shadow off the wall.
+const flowers=new Image()
+flowers.onload=()=>{
+ ctx.save()
+ ctx.translate(81,59)
+ ctx.scale(32/1254,32/1254)
+ ctx.clip(new Path2D('M110 328 L247 205 L288 250 L361 220 L306 115 L403 111 L501 168 L705 116 L719 186 L893 146 L910 214 L1000 223 L922 473 L1027 410 L1112 553 L1020 628 L1038 690 L764 868 L814 897 L774 997 L728 998 L788 1058 L721 1089 L717 1169 L600 1190 L463 1158 L465 1097 L378 1041 L449 968 L401 941 L405 840 L377 796 L332 852 L304 796 L320 722 L234 733 L241 669 L110 411 L159 392 Z'))
+ ctx.imageSmoothingQuality='high'
+ ctx.drawImage(flowers,0,0)
+ ctx.restore()
 }
+flowers.src=bouquet
+const stopRain=onBreak?rain(ctx):null
+return ()=>{flowers.onload=null;stopRain?.()}
+}
+import bouquet from './bouquet.png'
 import {animateFocus} from "./focus.js"
 export function drawCat(layer,src,running){
  let stop
@@ -117,3 +133,52 @@ export function drawCat(layer,src,running){
  return ()=>{img.onload=null;stop?.()}
 }
 
+
+
+// Match the stair-stepped glass and leave the frame and sill untouched.
+function rain(ctx){
+ const panes=new Path2D()
+ for(let x=29;x<=80;x++){
+  if(x>=54&&x<=56)continue
+  const top=Math.round(78-(x-29)/2)
+  const bar=Math.round(101-(x-28)/2)
+  panes.rect(x,top,1,bar-top)
+  panes.rect(x,bar+2,1,top+48-bar-2)
+ }
+ const city=document.createElement('canvas')
+ city.width=52
+ city.height=74
+ city.getContext('2d').drawImage(ctx.canvas,29,52,52,74,0,0,52,74)
+ const drops=Array.from({length:64},()=>({
+  x:Math.random()*66, y:Math.random()*84,
+  speed:28+Math.random()*52
+ }))
+ function paint(){
+  const time=performance.now()/1000
+  ctx.save()
+  ctx.clip(panes)
+  ctx.drawImage(city,29,52)
+  for(const drop of drops){
+   const y=(drop.y+time*drop.speed)%84
+   const x=Math.floor(28+(drop.x-y*.15+66)%66)
+   ctx.fillStyle=drop.speed>55?'#ddfaffbc':'#bceaff80'
+   ctx.fillRect(x,47+Math.floor(y),1,drop.speed>55?4:2)
+  }
+  ctx.restore()
+ }
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let timer
+ function sync(){
+  clearInterval(timer)
+  paint()
+  if(!reduced.matches&&!document.hidden)timer=setInterval(paint,65)
+ }
+ sync()
+ reduced.addEventListener('change',sync)
+ document.addEventListener('visibilitychange',sync)
+ return ()=>{
+  clearInterval(timer)
+  reduced.removeEventListener('change',sync)
+  document.removeEventListener('visibilitychange',sync)
+ }
+}

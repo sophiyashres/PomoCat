@@ -23,10 +23,10 @@ function SleepingCat(){
 
 function Office({running,onBreak}){
  const room=useRef(),cat=useRef()
- useEffect(()=>drawRoom(room.current),[])
+ useEffect(()=>drawRoom(room.current,onBreak),[onBreak])
  useEffect(()=>{if(!onBreak)return drawCat(cat.current,working,running)},[onBreak,running])
  return <figure>
-  <canvas ref={room} width="256" height="232" aria-label="A warmly lit pixel art office"/>
+  <canvas ref={room} width="256" height="232" aria-label={onBreak?"Rain outside the office window":"A warmly lit pixel art office"}/>
   {onBreak?<SleepingCat/>:<canvas ref={cat} id="cat" width="1254" height="1254" aria-label="Pixel cat"
    />}
  </figure>
