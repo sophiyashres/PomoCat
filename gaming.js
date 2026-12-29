@@ -21,6 +21,16 @@ export function animateGame(canvas,running){
  emblem.forEach((row,y)=>[...row].forEach((cell,x)=>{
   if(cell==='#')ctx.fillRect(423+x*9,892+y*9,10,10)
  }))
+ // Include the pixel smile in the frame restored after every blink.
+ ctx.fillStyle='#0b0809'
+ ctx.fillRect(632,603,36,17)
+ ctx.fillRect(603,617,94,34)
+ ctx.fillStyle='#fff'
+ ctx.fillRect(636,607,28,9)
+ ctx.fillRect(645,616,10,15)
+ for(const x of [605,685])ctx.fillRect(x,624,10,13)
+ for(const x of [615,665])ctx.fillRect(x,637,20,10)
+ for(const x of [635,655])ctx.fillRect(x,630,10,8)
  if(!running)return
  const original=canvas.cloneNode(false)
  original.getContext('2d').drawImage(canvas,0,0)
